@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERİDYEN — Zaman ve Gökyüzü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Space+Mono:wght@400;700&family=Poppins:ital,wght@0,200;0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020203;
+    --bg-deep:#000000;
+    --panel:rgba(255,255,255,0.035);
+    --panel-strong:rgba(255,255,255,0.06);
+    --border:rgba(255,255,255,0.10);
+    --border-soft:rgba(255,255,255,0.05);
+    --white:#f6f6f8;
+    --white-dim:#c9c9d1;
+    --grey:#8b8b95;
+    --grey-dim:#525259;
+    --shadow-glow: 0 0 80px rgba(255,255,255,0.03);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{
+    background:var(--bg-deep);
+    color:var(--white);
+    font-family:'Poppins', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    min-height:100%;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  #stars{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #0c0c14 0%, #030304 45%, #000000 100%);
+  }
+
+  .vignette{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0,0,0,0.65) 100%);
+  }
+
+  .wrap{
+    position:relative;
+    z-index:2;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px 120px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:38px 0 20px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .brand-mark{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    filter:drop-shadow(0 0 7px rgba(255,255,255,0.4));
+  }
+  .brand-mark svg{ display:block; }
+
+  .brand-name{
+    font-family:'Cinzel', serif;
+    font-size:15px;
+    letter-spacing:0.42em;
+    font-weight:500;
+    color:var(--white);
+  }
+
+  .brand-sub{
+    display:block;
+    font-family:'Poppins',sans-serif;
+    font-size:9px;
+    letter-spacing:0.28em;
+    color:var(--grey-dim);
+    margin-top:4px;
+    font-weight:300;
+  }
+
+  nav.view-toggle{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:4px;
+    gap:2px;
+    background:var(--panel);
+  }
+
+  nav.view-toggle button{
+    appearance:none;
+    border:none;
+    background:transparent;
+    color:var(--grey);
+    font-family:'Poppins', sans-serif;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    padding:9px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .4s ease;
+  }
+
+  nav.view-toggle button.active{
+    background:var(--white);
+    color:#050506;
+    font-weight:500;
+  }
+
+  nav.view-toggle button:not(.active):hover{
+    color:var(--white);
+  }
+
+  /* ---------- HERO / LOCAL VIEW ---------- */
+  .eyebrow{
+    text-align:center;
+    font-family:'Poppins',sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.4em;
+    text-transform:uppercase;
+    color:var(--grey-dim);
+    margin:56px 0 22px;
+  }
+
+  .country-picker{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:36px;
+    margin-bottom:64px;
+    flex-wrap:wrap;
+  }
+
+  select#countrySelect, select#citySelect{
+    appearance:none;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--border);
+    color:var(--white);
+    font-family:'Cinzel', serif;
+    font-size:22px;
+    letter-spacing:0.06em;
+    text-align:center;
+    padding:6px 34px 12px 8px;
+    cursor:pointer;
+    min-width:200px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b8b95' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 4px center;
+    transition:border-color .4s ease;
+  }
+  select#citySelect{ font-size:18px; color:var(--white-dim); min-width:160px; }
+  select#countrySelect:hover, select#countrySelect:focus,
+  select#citySelect:hover, select#citySelect:focus{
+    border-color:rgba(255,255,255,0.5);
+    outline:none;
+  }
+  select#countrySelect option, select#citySelect option{
+    background:#0a0a10;
+    color:var(--white);
+    font-family:'Poppins',sans-serif;
+  }
+
+  .instrument{
+    position:relative;
+    width:420px;
+    height:420px;
+    margin:0 auto 40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    border:1px solid var(--border-soft);
+  }
+  .ring.r1{ inset:0; }
+  .ring.r2{ inset:34px; border-color:rgba(255,255,255,0.06);}
+  .ring.r3{ inset:68px; border-style:dashed; border-color:rgba(255,255,255,0.09);}
+
+  .orbit{
+    position:absolute;
+    inset:0;
+    animation:spin 40s linear infinite;
+  }
+  .orbit .sat{
+    position:absolute;
+    top:-2px; left:50%;
+    width:5px;height:5px;
+    margin-left:-2.5px;
+    border-radius:50%;
+    background:var(--white);
+    box-shadow:0 0 10px 2px rgba(255,255,255,0.7);
+  }
+  .orbit.rev{ animation:spinRev 63s linear infinite; }
+  .orbit.rev .sat{ width:3px;height:3px; background:var(--grey); box-shadow:0 0 6px 1px rgba(255,255,255,0.35);}
+
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  @keyframes spinRev{ from{ transform:rotate(360deg);} to{ transform:rotate(0deg);} }
+
+  .core{
+    position:relative;
+    text-align:center;
+    z-index:3;
+  }
+
+  .clock{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:52px;
+    letter-spacing:0.02em;
+    color:var(--white);
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:2px;
+  }
+  .clock .cs{
+    font-size:22px;
+    color:var(--grey);
+    font-weight:400;
+    min-width:34px;
+    text-align:left;
+  }
+
+  .date-line{
+    margin-top:10px;
+    font-family:'Poppins',sans-serif;
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--grey);
+  }
+
+  .place-line{
+    margin-top:16px;
+    font-family:'Cinzel', serif;
+    font-size:16px;
+    letter-spacing:0.12em;
+    color:var(--white-dim);
+  }
+  .place-line span{ color:var(--grey-dim); font-size:12px; letter-spacing:0.1em; display:block; margin-top:4px; font-family:'Poppins',sans-serif;}
+
+  /* ---------- WEATHER NOW ---------- */
+  .weather-now{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:36px;
+    margin:8px auto 70px;
+    padding:26px 44px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:var(--panel);
+    backdrop-filter:blur(6px);
+    max-width:640px;
+  }
+  .weather-now .icon{ width:52px; height:52px; flex-shrink:0; }
+  .weather-now .temp{
+    font-family:'Space Mono', monospace;
+    font-size:40px;
+    font-weight:700;
+    color:var(--white);
+    line-height:1;
+  }
+  .weather-now .desc{
+    font-family:'Poppins',sans-serif;
+    font-size:12.5px;
+    color:var(--grey);
+    letter-spacing:0.05em;
+    margin-top:6px;
+  }
+  .weather-now .meta{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-size:11px;
+    color:var(--grey-dim);
+    letter-spacing:0.08em;
+    border-left:1px solid var(--border);
+    padding-left:28px;
+    font-family:'Poppins',sans-serif;
+  }
+  .weather-now .meta b{ color:var(--white-dim); font-weight:500; }
+
+  /* ---------- WEEKLY CONSTELLATION ---------- */
+  .section-title{
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--grey);
+    margin-bottom:44px;
+    position:relative;
+  }
+  .section-title::before, .section-title::after{
+    content:'';
+    display:inline-block;
+    width:38px;
+    height:1px;
+    background:var(--border);
+    vertical-align:middle;
+    margin:0 16px 3px;
+  }
+
+  .constellation{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    max-width:980px;
+    margin:0 auto 90px;
+    padding:0 10px;
+  }
+  .constellation::before{
+    content:'';
+    position:absolute;
+    top:46px;
+    left:36px;
+    right:36px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.16) 10%, rgba(255,255,255,0.16) 90%, transparent);
+  }
+
+  .day-node{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    width:118px;
+    text-align:center;
+  }
+  .day-node .dow{
+    font-family:'Poppins',sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--grey-dim);
+  }
+  .day-node .star-dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--white);
+    box-shadow:0 0 10px 2px rgba(255,255,255,0.5);
+    margin:2px 0;
+  }
+  .day-node .icon{ width:30px; height:30px; opacity:0.9; }
+  .day-node .range{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--white-dim);
+  }
+  .day-node .range .lo{ color:var(--grey-dim); }
+
+  /* ---------- GLOBAL VIEW ---------- */
+  #globalView{ display:none; }
+  #globalView.active{ display:block; }
+  #localView.hidden{ display:none; }
+
+  .global-intro{
+    text-align:center;
+    max-width:520px;
+    margin:60px auto 50px;
+    color:var(--grey);
+    font-size:13px;
+    line-height:1.9;
+    letter-spacing:0.02em;
+    font-weight:300;
+  }
+  .global-intro strong{ color:var(--white-dim); font-weight:500;}
+
+  .globe-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1px;
+    background:var(--border-soft);
+    border:1px solid var(--border-soft);
+    border-radius:2px;
+    overflow:hidden;
+    max-width:1040px;
+    margin:0 auto 80px;
+  }
+
+  .globe-cell{
+    background:#020203;
+    padding:32px 20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    transition:background .5s ease;
+  }
+  .globe-cell:hover{ background:#08080b; }
+
+  .globe-cell .dot{
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--white);
+    box-shadow:0 0 8px 1px rgba(255,255,255,0.6);
+    margin-bottom:4px;
+  }
+  .globe-cell .city{
+    font-family:'Cinzel', serif;
+    font-size:12.5px;
+    letter-spacing:0.1em;
+    color:var(--white-dim);
+    text-align:center;
+  }
+  .globe-cell .country-tag{
+    font-size:9px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--grey-dim);
+  }
+  .globe-cell .time{
+    font-family:'Space Mono', monospace;
+    font-size:24px;
+    font-weight:700;
+    color:var(--white);
+    margin-top:6px;
+  }
+  .globe-cell .offset{
+    font-size:9.5px;
+    color:var(--grey-dim);
+    letter-spacing:0.1em;
+  }
+
+  @media (max-width:880px){
+    .globe-grid{ grid-template-columns:repeat(2, 1fr); }
+    .instrument{ width:320px; height:320px; }
+    .clock{ font-size:38px; }
+    .clock .cs{ font-size:16px; }
+    .constellation{ flex-wrap:wrap; row-gap:36px; justify-content:center; }
+    .constellation::before{ display:none; }
+    .weather-now{ flex-direction:column; gap:16px; text-align:center; padding:26px; }
+    .weather-now .meta{ border-left:none; border-top:1px solid var(--border); padding-left:0; padding-top:16px; align-items:center; }
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 0 10px;
+    font-size:10px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--grey-dim);
+    position:relative;
+    z-index:2;
+  }
+
+  .loading-line{
+    text-align:center;
+    color:var(--grey-dim);
+    font-size:11px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    padding:20px;
+  }
+
+  .signature{
+    margin-top:10px;
+    font-family:'Cinzel', serif;
+    letter-spacing:0.34em;
+    color:var(--grey-dim);
+    font-size:10px;
+  }
+
+  /* ---------- SOLAR SYSTEM BACKDROP ---------- */
+  #solarSystem{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  /* ---------- SOUND TOGGLE ---------- */
+  .sound-toggle{
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:11px 18px;
+    cursor:pointer;
+    color:var(--grey);
+    font-family:'Poppins', sans-serif;
+    font-size:9.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    backdrop-filter:blur(8px);
+    transition:all .45s ease;
+  }
+  .sound-toggle:hover{
+    border-color:rgba(255,255,255,0.4);
+    color:var(--white);
+  }
+  .sound-toggle.playing{
+    color:var(--white);
+    border-color:rgba(255,255,255,0.35);
+  }
+  .sound-toggle.playing .pulse-dot{
+    background:var(--white);
+    box-shadow:0 0 8px 2px rgba(255,255,255,0.7);
+    animation:pulseDot 1.6s ease-in-out infinite;
+  }
+  .pulse-dot{
+    width:5px;height:5px;
+    border-radius:50%;
+    background:var(--grey-dim);
+    transition:all .4s ease;
+  }
+  @keyframes pulseDot{
+    0%,100%{ opacity:0.5; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.5); }
+  }
+  @media (max-width:900px){
+    .sound-toggle{ bottom:16px; right:16px; padding:9px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="solarSystem"></canvas>
+<div class="vignette"></div>
+
+<button class="sound-toggle" id="soundToggle" aria-label="Uzay ambiyans sesini aç/kapat">
+  <span class="pulse-dot"></span>
+  <span id="soundLabel">Uzay Sesi</span>
+</button>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="32" height="32">
+          <circle cx="22" cy="22" r="14.5" stroke="#f6f6f8" stroke-width="1" fill="none" opacity="0.55"/>
+          <ellipse cx="22" cy="22" rx="19" ry="7.2" stroke="#f6f6f8" stroke-width="1" fill="none" opacity="0.4" transform="rotate(-20 22 22)"/>
+          <ellipse cx="22" cy="22" rx="19" ry="7.2" stroke="#f6f6f8" stroke-width="0.6" fill="none" opacity="0.2" transform="rotate(20 22 22)"/>
+          <circle cx="22" cy="22" r="3" fill="#f6f6f8"/>
+          <circle cx="34.2" cy="16.4" r="1.5" fill="#f6f6f8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">MERİDYEN</div>
+        <span class="brand-sub">ZAMAN · GÖKYÜZÜ · DÜNYA</span>
+      </div>
+    </div>
+    <nav class="view-toggle">
+      <button id="btnLocal" class="active">Ülke</button>
+      <button id="btnGlobal">Global</button>
+    </nav>
+  </header>
+
+  <!-- ===================== LOCAL VIEW ===================== -->
+  <section id="localView">
+
+    <div class="eyebrow">Bir koordinat seçin</div>
+    <div class="country-picker">
+      <select id="countrySelect"></select>
+      <select id="citySelect"></select>
+    </div>
+
+    <div class="instrument">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="orbit"><div class="sat"></div></div>
+      <div class="orbit rev"><div class="sat"></div></div>
+      <div class="core">
+        <div class="clock" id="localClock">
+          <span id="hh">--</span>:<span id="mm">--</span>:<span id="ss">--</span><span class="cs" id="cs">.--</span>
+        </div>
+        <div class="date-line" id="dateLine">— — —</div>
+        <div class="place-line" id="placeLine">—<span id="tzLine">Zaman dilimi bekleniyor</span></div>
+      </div>
+    </div>
+
+    <div class="weather-now" id="weatherNow">
+      <div class="loading-line">Hava durumu yükleniyor…</div>
+    </div>
+
+    <div class="section-title">7 Günlük Gökyüzü Haritası</div>
+    <div class="constellation" id="weekRow">
+      <div class="loading-line">Hesaplanıyor…</div>
+    </div>
+
+  </section>
+
+  <!-- ===================== GLOBAL VIEW ===================== -->
+  <section id="globalView">
+    <div class="global-intro">
+      Dünyanın dört bir yanındaki <strong>on iki meridyen</strong> boyunca, aynı anda akan zamanı izleyin.
+    </div>
+    <div class="globe-grid" id="globeGrid"></div>
+  </section>
+
+  <footer>
+    <div>Meridyen — her koordinatın kendi zamanı vardır</div>
+    <div class="signature">ORMAN ABI TARAFINDAN...</div>
+  </footer>
+
+</div>
+
+<script>
+/* ======================= STARFIELD ======================= */
+(function(){
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let w,h,stars=[],shooting=[];
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    stars = [];
+    const count = Math.floor((w*h)/4200);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x:Math.random()*w,
+        y:Math.random()*h,
+        r:Math.random()*1.3+0.25,
+        base:Math.random()*0.5+0.35,
+        speed:Math.random()*0.02+0.006,
+        phase:Math.random()*Math.PI*2
+      });
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function maybeShootingStar(){
+    if(Math.random()<0.0025 && shooting.length<2){
+      const startX = Math.random()*w*0.6;
+      shooting.push({
+        x:startX, y:Math.random()*h*0.3,
+        len:Math.random()*120+80,
+        speed:Math.random()*10+8,
+        angle: Math.PI/5,
+        life:1
+      });
+    }
+  }
+
+  function tick(t){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){
+      const alpha = s.base + Math.sin(t*s.speed + s.phase)*0.25;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,'+Math.max(0,Math.min(1,alpha))+')';
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    maybeShootingStar();
+    for(let i=shooting.length-1;i>=0;i--){
+      const sh = shooting[i];
+      const dx = Math.cos(sh.angle)*sh.speed;
+      const dy = Math.sin(sh.angle)*sh.speed;
+      sh.x += dx; sh.y += dy; sh.life -= 0.02;
+      const grad = ctx.createLinearGradient(sh.x, sh.y, sh.x - dx*(sh.len/sh.speed), sh.y - dy*(sh.len/sh.speed));
+      grad.addColorStop(0,'rgba(255,255,255,'+Math.max(0,sh.life)+')');
+      grad.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.lineTo(sh.x - dx*(sh.len/sh.speed), sh.y - dy*(sh.len/sh.speed));
+      ctx.stroke();
+      if(sh.life<=0 || sh.x>w || sh.y>h) shooting.splice(i,1);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* ======================= DATA ======================= */
+const COUNTRIES = [
+  {name:"Türkiye", cities:[{name:"Ankara",lat:39.9334,lon:32.8597},{name:"İstanbul",lat:41.0082,lon:28.9784},{name:"İzmir",lat:38.4237,lon:27.1428},{name:"Antalya",lat:36.8969,lon:30.7133}]},
+  {name:"Amerika Birleşik Devletleri", cities:[{name:"Washington D.C.",lat:38.9072,lon:-77.0369},{name:"New York",lat:40.7128,lon:-74.0060},{name:"Los Angeles",lat:34.0522,lon:-118.2437},{name:"Chicago",lat:41.8781,lon:-87.6298}]},
+  {name:"Birleşik Krallık", cities:[{name:"Londra",lat:51.5074,lon:-0.1278},{name:"Manchester",lat:53.4808,lon:-2.2426},{name:"Edinburgh",lat:55.9533,lon:-3.1883}]},
+  {name:"Almanya", cities:[{name:"Berlin",lat:52.52,lon:13.405},{name:"Münih",lat:48.1351,lon:11.5820},{name:"Hamburg",lat:53.5511,lon:9.9937}]},
+  {name:"Fransa", cities:[{name:"Paris",lat:48.8566,lon:2.3522},{name:"Marsilya",lat:43.2965,lon:5.3698},{name:"Lyon",lat:45.7640,lon:4.8357}]},
+  {name:"İtalya", cities:[{name:"Roma",lat:41.9028,lon:12.4964},{name:"Milano",lat:45.4642,lon:9.1900},{name:"Napoli",lat:40.8518,lon:14.2681}]},
+  {name:"İspanya", cities:[{name:"Madrid",lat:40.4168,lon:-3.7038},{name:"Barselona",lat:41.3874,lon:2.1686},{name:"Valencia",lat:39.4699,lon:-0.3763}]},
+  {name:"Rusya", cities:[{name:"Moskova",lat:55.7558,lon:37.6173},{name:"Sankt-Peterburg",lat:59.9311,lon:30.3609},{name:"Novosibirsk",lat:55.0084,lon:82.9357}]},
+  {name:"Çin", cities:[{name:"Pekin",lat:39.9042,lon:116.4074},{name:"Şangay",lat:31.2304,lon:121.4737},{name:"Guangzhou",lat:23.1291,lon:113.2644}]},
+  {name:"Japonya", cities:[{name:"Tokyo",lat:35.6762,lon:139.6503},{name:"Osaka",lat:34.6937,lon:135.5023},{name:"Kyoto",lat:35.0116,lon:135.7681}]},
+  {name:"Güney Kore", cities:[{name:"Seul",lat:37.5665,lon:126.9780},{name:"Busan",lat:35.1796,lon:129.0756}]},
+  {name:"Hindistan", cities:[{name:"Yeni Delhi",lat:28.6139,lon:77.2090},{name:"Mumbai",lat:19.0760,lon:72.8777},{name:"Bengaluru",lat:12.9716,lon:77.5946}]},
+  {name:"Brezilya", cities:[{name:"Brasília",lat:-15.7939,lon:-47.8828},{name:"São Paulo",lat:-23.5505,lon:-46.6333},{name:"Rio de Janeiro",lat:-22.9068,lon:-43.1729}]},
+  {name:"Kanada", cities:[{name:"Ottawa",lat:45.4215,lon:-75.6972},{name:"Toronto",lat:43.6532,lon:-79.3832},{name:"Vancouver",lat:49.2827,lon:-123.1207}]},
+  {name:"Avustralya", cities:[{name:"Canberra",lat:-35.2809,lon:149.1300},{name:"Sidney",lat:-33.8688,lon:151.2093},{name:"Melbourne",lat:-37.8136,lon:144.9631}]},
+  {name:"Meksika", cities:[{name:"Meksiko",lat:19.4326,lon:-99.1332},{name:"Guadalajara",lat:20.6597,lon:-103.3496},{name:"Monterrey",lat:25.6866,lon:-100.3161}]},
+  {name:"Mısır", cities:[{name:"Kahire",lat:30.0444,lon:31.2357},{name:"İskenderiye",lat:31.2001,lon:29.9187}]},
+  {name:"Suudi Arabistan", cities:[{name:"Riyad",lat:24.7136,lon:46.6753},{name:"Cidde",lat:21.4858,lon:39.1925},{name:"Mekke",lat:21.3891,lon:39.8579}]},
+  {name:"Birleşik Arap Emirlikleri", cities:[{name:"Abu Dabi",lat:24.4539,lon:54.3773},{name:"Dubai",lat:25.2048,lon:55.2708}]},
+  {name:"Hollanda", cities:[{name:"Amsterdam",lat:52.3676,lon:4.9041},{name:"Rotterdam",lat:51.9244,lon:4.4777}]},
+  {name:"Belçika", cities:[{name:"Brüksel",lat:50.8503,lon:4.3517},{name:"Antwerp",lat:51.2194,lon:4.4025}]},
+  {name:"İsviçre", cities:[{name:"Bern",lat:46.9480,lon:7.4474},{name:"Zürih",lat:47.3769,lon:8.5417},{name:"Cenevre",lat:46.2044,lon:6.1432}]},
+  {name:"İsveç", cities:[{name:"Stockholm",lat:59.3293,lon:18.0686},{name:"Göteborg",lat:57.7089,lon:11.9746}]},
+  {name:"Norveç", cities:[{name:"Oslo",lat:59.9139,lon:10.7522},{name:"Bergen",lat:60.3913,lon:5.3221}]},
+  {name:"Finlandiya", cities:[{name:"Helsinki",lat:60.1699,lon:24.9384},{name:"Tampere",lat:61.4978,lon:23.7610}]},
+  {name:"Danimarka", cities:[{name:"Kopenhag",lat:55.6761,lon:12.5683},{name:"Aarhus",lat:56.1629,lon:10.2039}]},
+  {name:"Polonya", cities:[{name:"Varşova",lat:52.2297,lon:21.0122},{name:"Krakow",lat:50.0647,lon:19.9450}]},
+  {name:"Yunanistan", cities:[{name:"Atina",lat:37.9838,lon:23.7275},{name:"Selanik",lat:40.6401,lon:22.9444}]},
+  {name:"Portekiz", cities:[{name:"Lizbon",lat:38.7223,lon:-9.1393},{name:"Porto",lat:41.1579,lon:-8.6291}]},
+  {name:"Avusturya", cities:[{name:"Viyana",lat:48.2082,lon:16.3738},{name:"Salzburg",lat:47.8095,lon:13.0550}]},
+  {name:"İrlanda", cities:[{name:"Dublin",lat:53.3498,lon:-6.2603},{name:"Cork",lat:51.8985,lon:-8.4756}]},
+  {name:"İsrail", cities:[{name:"Kudüs",lat:31.7683,lon:35.2137},{name:"Tel Aviv",lat:32.0853,lon:34.7818}]},
+  {name:"Güney Afrika", cities:[{name:"Pretoria",lat:-25.7479,lon:28.2293},{name:"Cape Town",lat:-33.9249,lon:18.4241},{name:"Johannesburg",lat:-26.2041,lon:28.0473}]},
+  {name:"Nijerya", cities:[{name:"Abuja",lat:9.0765,lon:7.3986},{name:"Lagos",lat:6.5244,lon:3.3792}]},
+  {name:"Arjantin", cities:[{name:"Buenos Aires",lat:-34.6037,lon:-58.3816},{name:"Córdoba",lat:-31.4201,lon:-64.1888}]},
+  {name:"Şili", cities:[{name:"Santiago",lat:-33.4489,lon:-70.6693},{name:"Valparaíso",lat:-33.0472,lon:-71.6127}]},
+  {name:"Kolombiya", cities:[{name:"Bogotá",lat:4.7110,lon:-74.0721},{name:"Medellín",lat:6.2442,lon:-75.5812}]},
+  {name:"Endonezya", cities:[{name:"Cakarta",lat:-6.2088,lon:106.8456},{name:"Surabaya",lat:-7.2575,lon:112.7521},{name:"Bali (Denpasar)",lat:-8.6705,lon:115.2126}]},
+  {name:"Tayland", cities:[{name:"Bangkok",lat:13.7563,lon:100.5018},{name:"Chiang Mai",lat:18.7883,lon:98.9853}]},
+  {name:"Vietnam", cities:[{name:"Hanoi",lat:21.0278,lon:105.8342},{name:"Ho Chi Minh",lat:10.8231,lon:106.6297}]},
+  {name:"Singapur", cities:[{name:"Singapur",lat:1.3521,lon:103.8198}]},
+  {name:"Malezya", cities:[{name:"Kuala Lumpur",lat:3.1390,lon:101.6869},{name:"Penang",lat:5.4141,lon:100.3288}]},
+  {name:"Filipinler", cities:[{name:"Manila",lat:14.5995,lon:120.9842},{name:"Cebu",lat:10.3157,lon:123.8854}]},
+  {name:"Pakistan", cities:[{name:"İslamabad",lat:33.6844,lon:73.0479},{name:"Karaçi",lat:24.8607,lon:67.0011},{name:"Lahor",lat:31.5497,lon:74.3436}]},
+  {name:"Bangladeş", cities:[{name:"Dakka",lat:23.8103,lon:90.4125},{name:"Chittagong",lat:22.3569,lon:91.7832}]},
+  {name:"İran", cities:[{name:"Tahran",lat:35.6892,lon:51.3890},{name:"İsfahan",lat:32.6546,lon:51.6680}]},
+  {name:"Irak", cities:[{name:"Bağdat",lat:33.3152,lon:44.3661},{name:"Basra",lat:30.5085,lon:47.7804}]},
+  {name:"Katar", cities:[{name:"Doha",lat:25.2854,lon:51.5310}]},
+  {name:"Kuveyt", cities:[{name:"Kuveyt",lat:29.3759,lon:47.9774}]},
+  {name:"Ukrayna", cities:[{name:"Kiev",lat:50.4501,lon:30.5234},{name:"Lviv",lat:49.8397,lon:24.0297}]},
+  {name:"Çekya", cities:[{name:"Prag",lat:50.0755,lon:14.4378},{name:"Brno",lat:49.1951,lon:16.6068}]},
+  {name:"Macaristan", cities:[{name:"Budapeşte",lat:47.4979,lon:19.0402}]},
+  {name:"Romanya", cities:[{name:"Bükreş",lat:44.4268,lon:26.1025},{name:"Cluj-Napoca",lat:46.7712,lon:23.6236}]},
+  {name:"Yeni Zelanda", cities:[{name:"Wellington",lat:-41.2865,lon:174.7762},{name:"Auckland",lat:-36.8485,lon:174.7633}]}
+];
+
+const WORLD_CITIES = [
+  {city:"Los Angeles", country:"ABD", tz:"America/Los_Angeles"},
+  {city:"New York", country:"ABD", tz:"America/New_York"},
+  {city:"Londra", country:"İngiltere", tz:"Europe/London"},
+  {city:"Paris", country:"Fransa", tz:"Europe/Paris"},
+  {city:"İstanbul", country:"Türkiye", tz:"Europe/Istanbul"},
+  {city:"Moskova", country:"Rusya", tz:"Europe/Moscow"},
+  {city:"Dubai", country:"BAE", tz:"Asia/Dubai"},
+  {city:"Yeni Delhi", country:"Hindistan", tz:"Asia/Kolkata"},
+  {city:"Bangkok", country:"Tayland", tz:"Asia/Bangkok"},
+  {city:"Pekin", country:"Çin", tz:"Asia/Shanghai"},
+  {city:"Tokyo", country:"Japonya", tz:"Asia/Tokyo"},
+  {city:"Sidney", country:"Avustralya", tz:"Australia/Sydney"}
+];
+
+const DOW_TR = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const MONTH_TR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+
+/* ======================= WEATHER ICONS ======================= */
+function weatherInfo(code){
+  const map = {
+    0:["Açık gökyüzü","sun"], 1:["Genellikle açık","sun-cloud"], 2:["Parçalı bulutlu","sun-cloud"],
+    3:["Kapalı","cloud"], 45:["Sisli","fog"], 48:["Kırağılı sis","fog"],
+    51:["Hafif çisenti","drizzle"], 53:["Çisenti","drizzle"], 55:["Yoğun çisenti","drizzle"],
+    56:["Donan çisenti","drizzle"], 57:["Yoğun donan çisenti","drizzle"],
+    61:["Hafif yağmur","rain"], 63:["Yağmurlu","rain"], 65:["Şiddetli yağmur","rain"],
+    66:["Donan yağmur","rain"], 67:["Şiddetli donan yağmur","rain"],
+    71:["Hafif kar","snow"], 73:["Kar yağışlı","snow"], 75:["Yoğun kar","snow"], 77:["Kar taneleri","snow"],
+    80:["Sağanak","rain"], 81:["Kuvvetli sağanak","rain"], 82:["Şiddetli sağanak","rain"],
+    85:["Kar sağanağı","snow"], 86:["Yoğun kar sağanağı","snow"],
+    95:["Gök gürültülü fırtına","storm"], 96:["Dolulu fırtına","storm"], 99:["Şiddetli dolulu fırtına","storm"]
+  };
+  return map[code] || ["Bilinmiyor","cloud"];
+}
+
+function iconSVG(kind){
+  const stroke = 'stroke="#f6f6f8" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  switch(kind){
+    case "sun":
+      return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" ${stroke}/>
+        <g ${stroke}><line x1="20" y1="2" x2="20" y2="7"/><line x1="20" y1="33" x2="20" y2="38"/>
+        <line x1="2" y1="20" x2="7" y2="20"/><line x1="33" y1="20" x2="38" y2="20"/>
+        <line x1="7.5" y1="7.5" x2="11" y2="11"/><line x1="29" y1="29" x2="32.5" y2="32.5"/>
+        <line x1="32.5" y1="7.5" x2="29" y2="11"/><line x1="11" y1="29" x2="7.5" y2="32.5"/></g></svg>`;
+    case "sun-cloud":
+      return `<svg viewBox="0 0 40 40"><circle cx="15" cy="15" r="6" ${stroke}/>
+        <path d="M10 30h17a6 6 0 0 0 0-12 8 8 0 0 0-15.3 2.4A5.5 5.5 0 0 0 10 30z" ${stroke}/></svg>`;
+    case "cloud":
+      return `<svg viewBox="0 0 40 40"><path d="M8 28h20a6.5 6.5 0 0 0 0-13 9 9 0 0 0-17.2 2.7A5.8 5.8 0 0 0 8 28z" ${stroke}/></svg>`;
+    case "fog":
+      return `<svg viewBox="0 0 40 40"><g ${stroke}><line x1="6" y1="15" x2="34" y2="15"/><line x1="9" y1="21" x2="31" y2="21"/>
+        <line x1="6" y1="27" x2="34" y2="27"/></g></svg>`;
+    case "drizzle":
+      return `<svg viewBox="0 0 40 40"><path d="M9 22h20a6 6 0 0 0 0-12 8.3 8.3 0 0 0-15.9 2.5A5.5 5.5 0 0 0 9 22z" ${stroke}/>
+        <g ${stroke}><line x1="14" y1="27" x2="12" y2="33"/><line x1="20" y1="27" x2="18" y2="33"/><line x1="26" y1="27" x2="24" y2="33"/></g></svg>`;
+    case "rain":
+      return `<svg viewBox="0 0 40 40"><path d="M9 20h20a6 6 0 0 0 0-12 8.3 8.3 0 0 0-15.9 2.5A5.5 5.5 0 0 0 9 20z" ${stroke}/>
+        <g ${stroke}><line x1="13" y1="25" x2="10" y2="35"/><line x1="20" y1="25" x2="17" y2="35"/><line x1="27" y1="25" x2="24" y2="35"/></g></svg>`;
+    case "snow":
+      return `<svg viewBox="0 0 40 40"><path d="M9 18h20a6 6 0 0 0 0-12 8.3 8.3 0 0 0-15.9 2.5A5.5 5.5 0 0 0 9 18z" ${stroke}/>
+        <g ${stroke}><line x1="13" y1="26" x2="13" y2="34"/><line x1="10" y1="30" x2="16" y2="30"/>
+        <line x1="27" y1="26" x2="27" y2="34"/><line x1="24" y1="30" x2="30" y2="30"/>
+        <line x1="20" y1="24" x2="20" y2="32"/><line x1="17" y1="28" x2="23" y2="28"/></g></svg>`;
+    case "storm":
+      return `<svg viewBox="0 0 40 40"><path d="M9 18h20a6 6 0 0 0 0-12 8.3 8.3 0 0 0-15.9 2.5A5.5 5.5 0 0 0 9 18z" ${stroke}/>
+        <path d="M21 24l-6 9h5l-3 6" ${stroke}/></svg>`;
+    default:
+      return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="3" ${stroke}/></svg>`;
+  }
+}
+
+/* ======================= TIMEZONE HELPERS ======================= */
+function tzOffsetMs(tz, date){
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hour12:false,
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit'
+  });
+  const parts = dtf.formatToParts(date);
+  const map = {};
+  parts.forEach(p => map[p.type] = p.value);
+  let hour = map.hour === '24' ? 0 : parseInt(map.hour,10);
+  const asUTC = Date.UTC(parseInt(map.year,10), parseInt(map.month,10)-1, parseInt(map.day,10), hour, parseInt(map.minute,10), parseInt(map.second,10));
+  return asUTC - date.getTime();
+}
+
+function pad(n, len){ return String(n).padStart(len||2,'0'); }
+
+/* ======================= LOCAL VIEW LOGIC ======================= */
+const select = document.getElementById('countrySelect');
+const citySelect = document.getElementById('citySelect');
+
+COUNTRIES.forEach((c, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = c.name;
+  select.appendChild(opt);
+});
+
+function populateCities(countryIndex){
+  citySelect.innerHTML = '';
+  COUNTRIES[countryIndex].cities.forEach((city, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = city.name;
+    citySelect.appendChild(opt);
+  });
+}
+populateCities(0);
+
+let currentCountry = COUNTRIES[0];
+let currentCity = currentCountry.cities[0];
+let currentTz = "UTC";
+let currentOffset = 0;
+
+function refreshOffset(){
+  currentOffset = tzOffsetMs(currentTz, new Date());
+}
+
+function tickLocalClock(){
+  const now = new Date();
+  const local = new Date(now.getTime() + currentOffset);
+  document.getElementById('hh').textContent = pad(local.getUTCHours());
+  document.getElementById('mm').textContent = pad(local.getUTCMinutes());
+  document.getElementById('ss').textContent = pad(local.getUTCSeconds());
+  document.getElementById('cs').textContent = '.' + pad(Math.floor(now.getMilliseconds()/10));
+  document.getElementById('dateLine').textContent =
+    DOW_TR[local.getUTCDay()] + ', ' + local.getUTCDate() + ' ' + MONTH_TR[local.getUTCMonth()] + ' ' + local.getUTCFullYear();
+}
+setInterval(tickLocalClock, 10);
+setInterval(refreshOffset, 30000);
+
+function updatePlaceLine(){
+  document.getElementById('placeLine').innerHTML =
+    currentCity.name + ', ' + currentCountry.name + '<span>' + currentTz.replace('_',' ') + '</span>';
+}
+
+async function fetchWeatherData(lat, lon){
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('Sunucu yanıtı: ' + res.status);
+  return res.json();
+}
+
+function renderWeatherNow(el, data, lat, lon){
+  const cw = data.current_weather;
+  const [desc, kind] = weatherInfo(cw.weathercode);
+  el.innerHTML = `
+    <div class="icon">${iconSVG(kind)}</div>
+    <div>
+      <div class="temp">${Math.round(cw.temperature)}°</div>
+      <div class="desc">${desc}</div>
+    </div>
+    <div class="meta">
+      <div>Rüzgar <b>${Math.round(cw.windspeed)} km/s</b></div>
+      <div>Yükseklik <b>${Math.round(data.elevation)} m</b></div>
+      <div>Koordinat <b>${lat.toFixed(2)}, ${lon.toFixed(2)}</b></div>
+    </div>
+  `;
+}
+
+function renderWeekRow(el, data){
+  const days = data.daily.time;
+  let rowHTML = '';
+  for(let i=0;i<Math.min(7, days.length);i++){
+    const d = new Date(days[i] + 'T00:00:00');
+    const [ddesc, dkind] = weatherInfo(data.daily.weathercode[i]);
+    const hi = Math.round(data.daily.temperature_2m_max[i]);
+    const lo = Math.round(data.daily.temperature_2m_min[i]);
+    rowHTML += `
+      <div class="day-node" title="${ddesc}">
+        <div class="dow">${DOW_TR[d.getDay()]}</div>
+        <div class="star-dot"></div>
+        <div class="icon">${iconSVG(dkind)}</div>
+        <div class="range">${hi}° <span class="lo">${lo}°</span></div>
+      </div>`;
+  }
+  el.innerHTML = rowHTML;
+}
+
+async function loadWeather(city){
+  const weatherNow = document.getElementById('weatherNow');
+  const weekRow = document.getElementById('weekRow');
+  weatherNow.innerHTML = '<div class="loading-line">Hava durumu yükleniyor…</div>';
+  weekRow.innerHTML = '<div class="loading-line">Hesaplanıyor…</div>';
+  try{
+    const data = await fetchWeatherData(city.lat, city.lon);
+    if(data.timezone){
+      currentTz = data.timezone;
+      refreshOffset();
+      updatePlaceLine();
+    }
+    renderWeatherNow(weatherNow, data, city.lat, city.lon);
+    renderWeekRow(weekRow, data);
+  }catch(err){
+    console.error('Hava durumu hatası:', err);
+    weatherNow.innerHTML = '<div class="loading-line">Hava durumu alınamadı — ' + (err.message || err) + '<br><span style="font-size:9px;opacity:0.6">Bu sayfayı file:// yerine http:// üzerinden (yerel sunucu ile) açmayı deneyin.</span></div>';
+    weekRow.innerHTML = '';
+  }
+}
+
+select.addEventListener('change', () => {
+  const idx = parseInt(select.value,10);
+  currentCountry = COUNTRIES[idx];
+  populateCities(idx);
+  currentCity = currentCountry.cities[0];
+  updatePlaceLine();
+  loadWeather(currentCity);
+});
+
+citySelect.addEventListener('change', () => {
+  currentCity = currentCountry.cities[parseInt(citySelect.value,10)];
+  updatePlaceLine();
+  loadWeather(currentCity);
+});
+
+updatePlaceLine();
+loadWeather(currentCity);
+
+/* ======================= SOLAR SYSTEM (SAATE SENKRON, TAM EKRAN) ======================= */
+(function(){
+  const canvas = document.getElementById('solarSystem');
+  const ctx = canvas.getContext('2d');
+  let w, h;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const planets = [
+    {orbit:0.16, r:2.6, color:'rgba(255,255,255,0.9)'},   // saniye
+    {orbit:0.24, r:3.2, color:'rgba(255,255,255,0.85)'},  // dakika
+    {orbit:0.33, r:4.0, color:'rgba(255,255,255,0.85)'},  // saat
+    {orbit:0.44, r:2.8, color:'rgba(255,255,255,0.6)'}    // ayın günü
+  ];
+
+  function activeOffset(){
+    return (typeof currentOffset !== 'undefined') ? currentOffset : 0;
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    const cx = w/2;
+    const cy = h*0.40;
+    const maxR = Math.min(w,h) * 0.62;
+
+    const now = new Date();
+    const local = new Date(now.getTime() + activeOffset());
+    const sec = local.getUTCSeconds() + now.getMilliseconds()/1000;
+    const min = local.getUTCMinutes() + sec/60;
+    const hr  = (local.getUTCHours()%12) + min/60;
+    const daysInMonth = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth()+1, 0)).getUTCDate();
+    const dayFrac = (local.getUTCDate()-1 + hr/24) / daysInMonth;
+
+    const angles = [
+      (sec/60)*Math.PI*2 - Math.PI/2,
+      (min/60)*Math.PI*2 - Math.PI/2,
+      (hr/12)*Math.PI*2 - Math.PI/2,
+      dayFrac*Math.PI*2 - Math.PI/2
+    ];
+
+    const squash = 0.42;
+
+    // yörünge elipsleri
+    ctx.save();
+    ctx.translate(cx, cy);
+    planets.forEach(p=>{
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.orbit*maxR, p.orbit*maxR*squash, 0, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // güneş
+    const sunR = Math.max(18, maxR*0.05);
+    const sunGrad = ctx.createRadialGradient(cx,cy,0,cx,cy,sunR*3.4);
+    sunGrad.addColorStop(0,'rgba(255,255,255,0.9)');
+    sunGrad.addColorStop(0.35,'rgba(255,255,255,0.22)');
+    sunGrad.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.beginPath();
+    ctx.fillStyle = sunGrad;
+    ctx.arc(cx,cy,sunR*3.4,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.fillStyle = '#f6f6f8';
+    ctx.arc(cx,cy,sunR*0.28,0,Math.PI*2);
+    ctx.fill();
+
+    // gezegenler
+    planets.forEach((p,i)=>{
+      const R = p.orbit*maxR;
+      const a = angles[i];
+      const px = cx + Math.cos(a)*R;
+      const py = cy + Math.sin(a)*R*squash;
+
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = 'rgba(255,255,255,0.75)';
+      ctx.shadowBlur = 9;
+      ctx.arc(px, py, p.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // ince kuyruk izi
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 1;
+      ctx.arc(cx, cy, R, a - 0.35, a);
+      ctx.save();
+      ctx.translate(cx,cy); ctx.scale(1,squash); ctx.translate(-cx,-cy);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ======================= AMBIENT UZAY SESİ (Web Audio, dosyasız, HEP AÇIK) ======================= */
+(function(){
+  const btn = document.getElementById('soundToggle');
+  const label = document.getElementById('soundLabel');
+  let audioCtx = null, master = null, muted = false;
+  const TARGET_GAIN = 0.5;
+
+  function buildNoise(ctx){
+    const bufferSize = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for(let i=0;i<bufferSize;i++){
+      const white = Math.random()*2-1;
+      last = (last + 0.02*white) / 1.02; // kahverengi gürültüye yakın, yumuşak "uzay rüzgarı"
+      data[i] = last * 3.2;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 500;
+    filter.Q.value = 0.4;
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.045;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 220;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.05;
+
+    src.connect(filter);
+    filter.connect(gain);
+    src.start();
+    return gain;
+  }
+
+  function buildDrone(ctx, freq, detune, gainVal, tremRate){
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+
+    const gain = ctx.createGain();
+    gain.gain.value = gainVal;
+
+    const trem = ctx.createOscillator();
+    trem.frequency.value = tremRate;
+    const tremGain = ctx.createGain();
+    tremGain.gain.value = gainVal*0.5;
+    trem.connect(tremGain);
+    tremGain.connect(gain.gain);
+    trem.start();
+
+    osc.connect(gain);
+    osc.start();
+    return gain;
+  }
+
+  function scheduleChimes(ctx, dest){
+    function ping(){
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      const freqs = [880, 987.77, 1174.66, 1318.51, 1567.98];
+      osc.frequency.value = freqs[Math.floor(Math.random()*freqs.length)];
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.025, t+0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+3.2);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t);
+      osc.stop(t+3.3);
+    }
+    setInterval(()=>{ if(Math.random()<0.5) ping(); }, 4200);
+  }
+
+  function buildGalaxy(){
+    if(audioCtx) return;
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    master = audioCtx.createGain();
+    master.gain.value = 0;
+    master.connect(audioCtx.destination);
+
+    buildNoise(audioCtx).connect(master);
+    buildDrone(audioCtx, 55, -6, 0.05, 0.06).connect(master);
+    buildDrone(audioCtx, 82.5, 4, 0.035, 0.045).connect(master);
+    buildDrone(audioCtx, 110, 0, 0.025, 0.08).connect(master);
+    scheduleChimes(audioCtx, master);
+
+    master.gain.linearRampToValueAtTime(muted ? 0 : TARGET_GAIN, audioCtx.currentTime + 3);
+    setUI(true);
+  }
+
+  function setUI(on){
+    if(on){ btn.classList.add('playing'); label.textContent = 'Galaksi Sesi'; }
+    else { btn.classList.remove('playing'); label.textContent = 'Sessiz'; }
+  }
+
+  function tryAutoStart(){
+    buildGalaxy();
+    if(audioCtx.state === 'suspended'){
+      audioCtx.resume().catch(()=>{});
+    }
+  }
+
+  // Sayfa yüklenir yüklenmez dene; tarayıcı engellerse ilk dokunuşta kesin başlar
+  tryAutoStart();
+  ['pointerdown','keydown','touchstart'].forEach(evt=>{
+    document.addEventListener(evt, function resumeOnce(){
+      if(!audioCtx) buildGalaxy();
+      if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }, {once:false, passive:true});
+  });
+
+  btn.addEventListener('click', () => {
+    if(!audioCtx) buildGalaxy();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    muted = !muted;
+    const t = audioCtx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(muted ? 0 : TARGET_GAIN, t + 1);
+    setUI(!muted);
+  });
+})();
+
+/* ======================= GLOBAL VIEW LOGIC ======================= */
+const globeGrid = document.getElementById('globeGrid');
+const cellRefs = WORLD_CITIES.map(c => {
+  const cell = document.createElement('div');
+  cell.className = 'globe-cell';
+  cell.innerHTML = `
+    <div class="dot"></div>
+    <div class="city">${c.city}</div>
+    <div class="country-tag">${c.country}</div>
+    <div class="time" data-time>--:--:--</div>
+    <div class="offset" data-offset>—</div>
+  `;
+  globeGrid.appendChild(cell);
+  return {meta:c, offset: tzOffsetMs(c.tz, new Date()), timeEl: cell.querySelector('[data-time]'), offEl: cell.querySelector('[data-offset]')};
+});
+
+function refreshWorldOffsets(){
+  cellRefs.forEach(r => r.offset = tzOffsetMs(r.meta.tz, new Date()));
+}
+setInterval(refreshWorldOffsets, 30000);
+
+function tickWorld(){
+  const now = new Date();
+  cellRefs.forEach(r => {
+    const local = new Date(now.getTime() + r.offset);
+    r.timeEl.textContent = pad(local.getUTCHours()) + ':' + pad(local.getUTCMinutes()) + ':' + pad(local.getUTCSeconds());
+    const offH = r.offset / 3600000;
+    const sign = offH >= 0 ? '+' : '';
+    r.offEl.textContent = 'UTC' + sign + offH.toFixed(offH % 1 === 0 ? 0 : 2);
+  });
+}
+setInterval(tickWorld, 1000);
+tickWorld();
+
+/* ======================= VIEW TOGGLE ======================= */
+const btnLocal = document.getElementById('btnLocal');
+const btnGlobal = document.getElementById('btnGlobal');
+const localView = document.getElementById('localView');
+const globalView = document.getElementById('globalView');
+
+btnGlobal.addEventListener('click', () => {
+  btnGlobal.classList.add('active');
+  btnLocal.classList.remove('active');
+  localView.classList.add('hidden');
+  globalView.classList.add('active');
+});
+btnLocal.addEventListener('click', () => {
+  btnLocal.classList.add('active');
+  btnGlobal.classList.remove('active');
+  globalView.classList.remove('active');
+  localView.classList.remove('hidden');
+});
+</script>
+</body>
+</html>
